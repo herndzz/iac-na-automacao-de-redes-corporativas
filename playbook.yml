@@ -1,0 +1,13 @@
+- name: Configurar servidor web na EC2
+  hosts: web
+  become: yes
+  tasks:
+    - name: Instalar Nginx
+      dnf:
+        name: nginx
+        state: present
+    - name: Iniciar e habilitar Nginx
+      service:
+        name: nginx
+        state: started
+        enabled: yes

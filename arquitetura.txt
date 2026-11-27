@@ -1,0 +1,11 @@
+1 - VPC (10.0.0.0/16)
+
+2 - sub-redes públicas (10.0.1.0/24 e 10.0.2.0/24) e 2 sub-redes privadas (10.0.3.0/24 e 10.0.4.0/24)
+
+1 - Internet Gateway anexado à VPC
+
+2 - Tabelas de Rotas (Pública apontando 0.0.0.0/0 para o IGW; Privada apenas com rota local)
+
+1 - Security Group liberando SSH (porta 22) e HTTP (porta 80)
+
+1 - Instância EC2 (t2.micro ou t3.micro, Free Tier) na sub-rede pública com IP público e par de chaves (.pem) para o Ansible conectar via SSH.
