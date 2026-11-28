@@ -1,0 +1,54 @@
+ROTEIRO CENARIO A - MANUAL (AWS CONSOLE - REGIAO us-east-1)
+
+1. CRIAR A VPC (Menu VPC -> Your VPCs -> Create VPC)
+- Opcao: VPC only
+- Name: tcc-vpc
+- IPv4 CIDR: 10.0.0.0/16
+- Apos criar: selecionar tcc-vpc -> Actions -> Edit VPC settings -> marcar "Enable DNS hostnames" -> Save.
+
+2. CRIAR AS 4 SUB-REDES (Menu VPC -> Subnets -> Create subnet)
+- VPC ID: tcc-vpc
+- Subnet 1: Name = tcc-pub-1  | AZ = us-east-1a | CIDR = 10.0.1.0/24
+- Subnet 2: Name = tcc-pub-2  | AZ = us-east-1b | CIDR = 10.0.2.0/24
+- Subnet 3: Name = tcc-priv-1 | AZ = us-east-1a | CIDR = 10.0.3.0/24
+- Subnet 4: Name = tcc-priv-2 | AZ = us-east-1b | CIDR = 10.0.4.0/24
+- Apos criar: selecionar tcc-pub-1 -> Actions -> Edit subnet settings -> marcar "Enable auto-assign public IPv4 address" -> Save.
+- Repetir o mesmo passo de auto-assign public IPv4 para tcc-pub-2.
+
+3. CRIAR E ANEXAR INTERNET GATEWAY (Menu VPC -> Internet gateways -> Create internet gateway)
+- Name: tcc-igw
+- Apos criar: Actions -> Attach to VPC -> selecionar tcc-vpc -> Attach.
+
+4. CRIAR TABELA DE ROTAS PUBLICA (Menu VPC -> Route tables -> Create route table)
+- Name: tcc-pub-rt
+- VPC: tcc-vpc
+- Aba Routes -> Edit routes -> Add route: Destination = 0.0.0.0/0 | Target = Internet Gateway (tcc-igw) -> Save.
+- Aba Subnet associations -> Edit subnet associations -> marcar tcc-pub-1 e tcc-pub-2 -> Save.
+
+5. CRIAR SECURITY GROUP (Menu VPC -> Security groups -> Create security group)
+- Name: tcc-web-sg
+- Description: Acesso SSH e HTTP
+- VPC: tcc-vpc
+- Inbound rules:
+  * Type: SSH (22)  | Source: Anywhere-IPv4 (0.0.0.0/0)
+  * Type: HTTP (80) | Source: Anywhere-IPv4 (0.0.0.0/0)
+- Outbound rules: manter padrao (All traffic -> 0.0.0.0/0).
+
+6. SUBIR INSTANCIA EC2 (Menu EC2 -> Instances -> Launch instances)
+- Name: tcc-ec2-teste
+- AMI: Amazon Linux 2023 AMI
+- Instance type: t3.micro
+- Key pair: tcc-key
+- Network settings (clicar em Edit):
+  * VPC: tcc-vpc
+  * Subnet: tcc-pub-1
+  * Auto-assign public IP: Enable
+  * Firewall: Select existing security group -> tcc-web-sg
+- Clicar em Launch instance.
+
+7. CONFIGURACAO POS-PROVISIONAMENTO (no terminal WSL, usando o IP publico da EC2)
+ssh -i ~/tcc-key.pem ec2-user@IP_PUBLICO_DA_EC2
+sudo dnf install -y nginx && sudo systemctl enable --now nginx
+
+8. VALIDACAO
+- Abrir http://IP_PUBLICO_DA_EC2 no navegador e parar o cronometro.
